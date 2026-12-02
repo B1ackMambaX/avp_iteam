@@ -1,5 +1,7 @@
 package com.bank.avpiteam.client;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.util.List;
 
 public interface NlpServiceClient {
@@ -7,6 +9,11 @@ public interface NlpServiceClient {
                                     List<String> triggerWords, List<String> negationWords);
     ExtractionResponse extractName(String paymentPurpose);
 
-    record ClassificationResponse(boolean isThirdParty, double score, String decision) {}
+    public record ClassificationResponse(
+            @JsonProperty("isThirdParty") boolean thirdParty,
+            @JsonProperty("score") double score,
+            @JsonProperty("negativeSimilarity") Double negativeSimilarity,
+            @JsonProperty("decision") String decision // <-- Добавлено, если его нет
+    ) {}
     record ExtractionResponse(String fullName) {}
 }

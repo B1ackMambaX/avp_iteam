@@ -26,7 +26,7 @@ class NlpServiceClientJsonTest {
     void readsThirdPartyFlagAndNegativeSimilarity() throws Exception {
         var r = mapper.readValue(CLASSIFY_JSON, NlpServiceClient.ClassificationResponse.class);
 
-        assertThat(r.isThirdParty()).isTrue();
+        assertThat(r.thirdParty()).isTrue();
         assertThat(r.score()).isEqualTo(0.75);
         assertThat(r.decision()).isEqualTo("SEMANTIC");
         assertThat(r.negativeSimilarity()).isEqualTo(0.742);

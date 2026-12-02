@@ -15,6 +15,10 @@ from app.gate_patterns import get_gate_patterns
 from pydantic import BaseModel, Field
 from fastapi import FastAPI, HTTPException
 from app.semantic_classifier import POSITIVE_EXAMPLES, NEGATIVE_EXAMPLES
+import os
+from app.structural_rule import structural_match
+
+STRUCTURAL_RULE = os.getenv("STRUCTURAL_RULE", "1") == "1"
 
 app = FastAPI(title="AVP iTeam NLP Service")
 
@@ -56,6 +60,17 @@ def classify(request: TextRequest):
         trigger_re, negation_re = get_gate_patterns(request.triggerWords, request.negationWords)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
+
+    if STRUCTURAL_RULE:
+        hit = structural_match(request.text, request.negationWords or [])
+        if hit is not None:
+            CLASSIFY_TOTAL.labels(decision="STRUCTURAL", is_third_party="true").inc()
+            return ClassifyResponse(
+                isThirdParty=True,
+                score=0.0,
+                decision="STRUCTURAL",
+                negativeSimilarity=None,
+            )
 
     result = classify_by_similarity(
         request.text,
