@@ -134,6 +134,8 @@ PENDING ──► WAITING_NLP ──► PARSED ──► AUTO_MAPPED | AMBIGUOUS
 | `AVP_EXPECTED_CONTRACTS` | `1000000` | Нагрузочные скрипты: ожидаемый размер справочника для самопроверки замера |
 | `AVP_BASE`, `AVP_PROM` | `:8080`, `:9090` | Нагрузочные скрипты: адреса бэкенда и Prometheus |
 | `GRAFANA_ADMIN_PASSWORD` | `admin` | Пароль администратора Grafana (docker-compose) |
+| `STRUCTURAL_RULE` | `1` | Структурное правило «за / в пользу + организация или ФИО». `0` отключает |
+| `CLASSIFY_WINDOW` | `2` | Окно ±N слов вокруг триггера. `0` — весь текст |
 
 ## Тестовые данные
 
