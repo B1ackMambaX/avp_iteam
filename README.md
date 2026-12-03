@@ -84,7 +84,7 @@ PENDING ──► WAITING_NLP ──► PARSED ──► AUTO_MAPPED | AMBIGUOUS
 | Документ | О чём |
 |---|---|
 | [docs/architecture.md](docs/architecture.md) | Архитектура: компоненты, конвейер обработки, ключевые решения, API nlp-service |
-| [docs/database.md](docs/database.md) | Схема БД: таблицы, типы, индексы, история миграций V1–V9 |
+| [docs/database.md](docs/database.md) | Схема БД: таблицы, типы, индексы, история миграций V1–V13 |
 | [docs/mapping.md](docs/mapping.md) | Модуль маппинга: кандидаты, скоринг, правила решений, REST конвейера |
 | [docs/api-contract.md](docs/api-contract.md) | REST-контракт **для фронтенда**: роли, операции, админка NLP и пользователей (разделы 4–5 — ТЗ, не реализовано) |
 | [docs/access-matrix.md](docs/access-matrix.md) | Матрица прав и ролей READER / EDITOR / ADMIN |
@@ -188,7 +188,7 @@ cd nlp-service && pytest     # Python: gate-паттерны, нормализа
 
 ## Схема БД
 
-PostgreSQL 16, Flyway-миграции V1–V9 (`backend/src/main/resources/db/migration/`, V6 не используется).
+PostgreSQL 16, Flyway-миграции V1–V13 (`backend/src/main/resources/db/migration/`, V6 не используется).
 Таблицы, статусы, связи, индексы и ER-диаграммы — [docs/database.md](docs/database.md).
 
 ## Структура репозитория

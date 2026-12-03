@@ -79,14 +79,21 @@ public class OperationQueryService {
     @PreAuthorize("hasAuthority('VIEW_DATA')")
     public PageResult<OperationRow> reviewQueue(Set<OperationStatus> statuses, LocalDate from, LocalDate to,
                                                 String q, Integer page, Integer size) {
+        return find(queueFilter(statuses, from, to, q, page, size));
+    }
+
+    /** Фильтр очереди: AMBIGUOUS и/или MANUAL_REQUIRED, другие статусы - ошибка валидации. */
+    static OperationFilter queueFilter(Set<OperationStatus> statuses, LocalDate from, LocalDate to,
+                                       String q, Integer page, Integer size) {
         Set<OperationStatus> queue = statuses == null || statuses.isEmpty() ? REVIEW_QUEUE : statuses;
         if (!REVIEW_QUEUE.containsAll(queue)) {
             throw ValidationFailedException.of("status", "only AMBIGUOUS and MANUAL_REQUIRED are allowed");
         }
-        return find(new OperationFilter(queue, from, to, q, page, size));
+        return new OperationFilter(queue, from, to, q, page, size);
     }
 
-    private static void validate(OperationFilter f) {
+    // Общие с выгрузкой (OperationExportService): одинаковые фильтры, валидация и сортировка
+    static void validate(OperationFilter f) {
         Map<String, String> errors = new LinkedHashMap<>();
         if (f.page() != null && f.page() < 0) {
             errors.put("page", "must be >= 0");
@@ -105,7 +112,7 @@ public class OperationQueryService {
         }
     }
 
-    private static String where(OperationFilter f, MapSqlParameterSource params) {
+    static String where(OperationFilter f, MapSqlParameterSource params) {
         List<String> conditions = new ArrayList<>();
         if (f.statuses() != null && !f.statuses().isEmpty()) {
             conditions.add("o.status IN (:statuses)");

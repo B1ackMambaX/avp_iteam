@@ -1,0 +1,194 @@
+{
+  "summary": {
+    "label": "reg_x10_rule1_a",
+    "total_ops": 120000,
+    "expected_ops": 120000,
+    "structural_rule": true,
+    "classify_window": 2,
+    "reset_s": 3.3,
+    "run_s": 130.7,
+    "ops_per_s": 917.9,
+    "contracts": 1000000,
+    "started_at": 1796285629,
+    "finished_at": 1796285763,
+    "hikari_pending_max": null,
+    "hikari_active_max": null,
+    "heap_mb_max": null,
+    "cpu_max": null,
+    "classify_avg_ms": null
+  },
+  "run": {
+    "parser": "NLP",
+    "millis": 130394,
+    "intake": 120000,
+    "nlpDone": 120000,
+    "nlpRetried": 0,
+    "nlpFailed": 0,
+    "mapped": 120000,
+    "mappingMillis": 32153,
+    "mappedPerSecond": 3732.2,
+    "mappedByStatus": {
+      "AUTO_MAPPED": 78542,
+      "AMBIGUOUS": 23131,
+      "MANUAL_REQUIRED": 3327,
+      "NOT_FOUND": 15000
+    },
+    "timedOut": false,
+    "stats": {
+      "operationsByStatus": {
+        "AMBIGUOUS": 23131,
+        "AUTO_MAPPED": 78542,
+        "MANUAL_REQUIRED": 3327,
+        "NOT_FOUND": 15000
+      },
+      "operationsByReason": {
+        "CLOSE_CANDIDATES": 23131,
+        "CONFIDENT_MATCH": 56643,
+        "NO_CANDIDATES": 15000,
+        "SINGLE_CANDIDATE": 21899,
+        "THIRD_PARTY_UNCONFIRMED": 3327
+      },
+      "nlpTasksByStatus": {
+        "DONE": 120000
+      },
+      "contracts": 1000000,
+      "clients": 300000
+    }
+  },
+  "report": {
+    "total": 100000,
+    "correct": 96868,
+    "accuracy": 96.9,
+    "wrongAutoMapped": 0,
+    "notProcessedYet": 0,
+    "byScenario": {
+      "NUMBER_AND_PARTY": {
+        "total": 35000,
+        "correct": 35000,
+        "accuracy": 100.0,
+        "wrongAutoMapped": 0,
+        "actualStatuses": {
+          "AUTO_MAPPED": 35000
+        }
+      },
+      "SINGLE_CONTRACT": {
+        "total": 15000,
+        "correct": 15000,
+        "accuracy": 100.0,
+        "wrongAutoMapped": 0,
+        "actualStatuses": {
+          "AUTO_MAPPED": 15000
+        }
+      },
+      "AMBIGUOUS": {
+        "total": 10000,
+        "correct": 10000,
+        "accuracy": 100.0,
+        "wrongAutoMapped": 0,
+        "actualStatuses": {
+          "AMBIGUOUS": 10000
+        }
+      },
+      "THIRD_PARTY_NUMBER": {
+        "total": 10000,
+        "correct": 9999,
+        "accuracy": 100.0,
+        "wrongAutoMapped": 0,
+        "actualStatuses": {
+          "AUTO_MAPPED": 9999,
+          "MANUAL_REQUIRED": 1
+        }
+      },
+      "THIRD_PARTY_NAME": {
+        "total": 10000,
+        "correct": 6869,
+        "accuracy": 68.7,
+        "wrongAutoMapped": 0,
+        "actualStatuses": {
+          "AMBIGUOUS": 3131,
+          "AUTO_MAPPED": 6869
+        }
+      },
+      "FALSE_THIRD_PARTY": {
+        "total": 5000,
+        "correct": 5000,
+        "accuracy": 100.0,
+        "wrongAutoMapped": 0,
+        "actualStatuses": {
+          "AUTO_MAPPED": 5000
+        }
+      },
+      "NOT_FOUND": {
+        "total": 15000,
+        "correct": 15000,
+        "accuracy": 100.0,
+        "wrongAutoMapped": 0,
+        "actualStatuses": {
+          "NOT_FOUND": 15000
+        }
+      }
+    },
+    "chaos": {
+      "total": 20000,
+      "correct": 20000,
+      "accuracy": 100.0,
+      "wrongAutoMapped": 0,
+      "notProcessedYet": 0,
+      "byScenario": {
+        "PARTIAL_NAME_ONLY": {
+          "total": 5000,
+          "correct": 5000,
+          "accuracy": 100.0,
+          "wrongAutoMapped": 0,
+          "actualStatuses": {
+            "AMBIGUOUS": 5000
+          },
+          "ambiguous": 5000,
+          "expectedInCandidates": 5000,
+          "avgCandidates": 6.3,
+          "missingExamples": []
+        },
+        "NOISY_NUMBER_WITH_PARTY": {
+          "total": 5000,
+          "correct": 5000,
+          "accuracy": 100.0,
+          "wrongAutoMapped": 0,
+          "actualStatuses": {
+            "AMBIGUOUS": 5000
+          },
+          "ambiguous": 5000,
+          "expectedInCandidates": 5000,
+          "avgCandidates": 6.4,
+          "missingExamples": []
+        },
+        "PARTIAL_NAME_SINGLE_CONTRACT": {
+          "total": 5000,
+          "correct": 5000,
+          "accuracy": 100.0,
+          "wrongAutoMapped": 0,
+          "actualStatuses": {
+            "AUTO_MAPPED": 1674,
+            "MANUAL_REQUIRED": 3326
+          },
+          "ambiguous": 0,
+          "expectedInCandidates": 0,
+          "avgCandidates": 0.0,
+          "missingExamples": []
+        },
+        "NOISY_NUMBER_SINGLE_CONTRACT": {
+          "total": 5000,
+          "correct": 5000,
+          "accuracy": 100.0,
+          "wrongAutoMapped": 0,
+          "actualStatuses": {
+            "AUTO_MAPPED": 5000
+          },
+          "ambiguous": 0,
+          "expectedInCandidates": 0,
+          "avgCandidates": 0.0,
+          "missingExamples": []
+        }
+      }
+    }
+  }
+}

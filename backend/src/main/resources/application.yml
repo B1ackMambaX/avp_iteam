@@ -62,6 +62,12 @@ stats:
   time-zone: ${STATS_TIME_ZONE:Europe/Moscow}
   cache-ttl: 30s
 
+# Excel-выгрузка /api/export/* (EXPORT_DATA)
+export:
+  # Больше строк не выгружаем - ответ «уточните фильтр»
+  max-rows: ${EXPORT_MAX_ROWS:100000}
+  fetch-size: 1000
+
 server:
   port: 8080
 

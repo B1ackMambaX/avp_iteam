@@ -116,6 +116,13 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- Excel-выгрузка: SXSSF пишет потоком, в памяти только окно строк -->
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>5.4.1</version>
+        </dependency>
+
         <!-- Тесты с настоящим PostgreSQL (дашборд); без Docker такие тесты пропускаются -->
         <dependency>
             <groupId>org.testcontainers</groupId>
