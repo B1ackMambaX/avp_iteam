@@ -8,7 +8,7 @@ Java-приложение будет обращаться сюда по HTTP в 
 from fastapi import FastAPI
 from pydantic import BaseModel
 from app.parser import parse_payment_purpose, extract_beneficiary_name
-from app.semantic_classifier import classify_by_similarity
+from app.semantic_classifier import classify_by_similarity, WINDOW
 from prometheus_fastapi_instrumentator import Instrumentator
 from app.metrics import CLASSIFY_TOTAL, EXTRACT_NAME_TOTAL
 from app.gate_patterns import get_gate_patterns
@@ -52,7 +52,8 @@ class ExtractResponse(BaseModel):
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    # режим, с которым запущен сервис: run_load.py пишет его в результаты прогона
+    return {"status": "ok", "structuralRule": STRUCTURAL_RULE, "classifyWindow": WINDOW}
 
 @app.post("/classify", response_model=ClassifyResponse)
 def classify(request: TextRequest):
@@ -93,7 +94,7 @@ def classify(request: TextRequest):
 
 @app.post("/extract-name", response_model=ExtractResponse)
 def extract_name(request: TextRequest):
-    name = extract_beneficiary_name(request.text, 0)
+    name = extract_beneficiary_name(request.text, 0, organizations=True)
 
     EXTRACT_NAME_TOTAL.labels(found="true" if name else "false").inc()
 
