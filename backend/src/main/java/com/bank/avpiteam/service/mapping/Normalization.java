@@ -11,6 +11,7 @@ public final class Normalization {
 
     private static final Pattern NOT_ALNUM = Pattern.compile("[^0-9A-Za-zА-Яа-яЁё]");
     private static final Pattern SPACES = Pattern.compile("\\s+");
+    private static final Pattern NOT_ALNUM_SPACE = Pattern.compile("[^0-9a-zа-яё]");
 
     private Normalization() {
     }
@@ -38,6 +39,19 @@ public final class Normalization {
             return null;
         }
         String cleaned = SPACES.matcher(raw.toLowerCase(Locale.ROOT).replace('ё', 'е')).replaceAll(" ").strip();
+        return cleaned.isEmpty() ? null : cleaned;
+    }
+
+    /**
+     * Ключ для сверки имени из назначения со сторонами операции: как {@link #fullName}, но без кавычек
+     * и знаков ("ООО «Ромашка»" = "ООО Ромашка", "Иванов И.И." = "Иванов И. И.").
+     */
+    public static String partyName(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String cleaned = NOT_ALNUM_SPACE.matcher(raw.toLowerCase(Locale.ROOT).replace('ё', 'е')).replaceAll(" ");
+        cleaned = SPACES.matcher(cleaned).replaceAll(" ").strip();
         return cleaned.isEmpty() ? null : cleaned;
     }
 }
