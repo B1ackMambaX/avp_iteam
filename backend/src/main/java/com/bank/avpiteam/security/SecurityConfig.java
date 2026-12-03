@@ -62,6 +62,7 @@ public class SecurityConfig {
                         .requestMatchers(antMatcher(get, "/api/demo/report")).hasAuthority(view)
                         .requestMatchers(antMatcher(get, "/api/demo/samples")).hasAuthority(view)
                         .requestMatchers(antMatcher(get, "/api/stats/**")).hasAuthority(view)
+                        .requestMatchers(antMatcher(get, "/api/export/**")).hasAuthority(Permission.EXPORT_DATA.name())
                         .requestMatchers(antMatcher("/api/me")).authenticated()
                         .requestMatchers(antMatcher("/api/admin/nlp/**")).hasAuthority(nlp)
                         .requestMatchers(antMatcher("/api/admin/users/**")).hasAuthority(users)
