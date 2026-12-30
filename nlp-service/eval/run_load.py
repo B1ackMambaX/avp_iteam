@@ -1,4 +1,5 @@
 import json
+import re
 import math
 import os
 import sys
@@ -10,7 +11,7 @@ from avp_auth import basic_auth_header
 
 BASE = os.environ.get("AVP_BASE", "http://localhost:8080")
 PROM = os.environ.get("AVP_PROM", "http://localhost:9090")
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "load")
+OUT = os.environ.get("AVP_REPORT_DIR") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "load")
 RUN_QUERY = os.environ.get("AVP_RUN_QUERY", "")   # например maxSeconds=1800
 NLP = os.environ.get("AVP_NLP", "http://localhost:8001")
 USAGE = """usage: python run_load.py <label> [expected_ops]
@@ -49,26 +50,58 @@ def scalars(d):
     return {k: v for k, v in (d or {}).items() if isinstance(v, (int, float, str, bool))}
 
 
+def check_size(stats, report, expected):
+    total = report["total"] + report["chaos"]["total"]
+    actual = sum(stats["operationsByStatus"].values())
+    if not total or actual != total or (expected is not None and total != expected):
+        raise SystemExit(f"STAND SIZE: demo+chaos={total}, all={actual}, expected={expected}. No reset.")
+    if stats["contracts"] != int(os.environ.get("AVP_EXPECTED_CONTRACTS", "1000000")):
+        raise SystemExit("Unexpected contract count. No reset.")
+    return total
+
+
 def main():
     if len(sys.argv) not in (2, 3):
         print(USAGE)
         sys.exit(2)
     label = sys.argv[1]
     expected = int(sys.argv[2]) if len(sys.argv) == 3 else None
+    if not re.fullmatch(r"[a-zA-Z0-9_-]+", label):
+        raise SystemExit("Use letters, digits, '-' or '_' for label")
     os.makedirs(OUT, exist_ok=True)
     out_file = os.path.join(OUT, f"{label}.json")
     if os.path.exists(out_file) and os.environ.get("AVP_OVERWRITE") != "1":
         print(f"{out_file} уже есть - выберите другую метку или AVP_OVERWRITE=1")
         sys.exit(2)
     nlp = nlp_health()
+    if nlp.get("status") != "ok":
+        raise SystemExit("NLP unavailable. No reset.")
+    stats_before = call("/api/pipeline/stats")
+    before = call("/api/demo/report")
+    count = check_size(stats_before, before, expected)
+    statuses = stats_before["operationsByStatus"]
+    if statuses.get("WAITING_NLP") or statuses.get("PARSED"):
+        raise SystemExit("Unfinished pipeline. No reset.")
+    if statuses.get("PENDING", 0) not in (0, count):
+        raise SystemExit("Partially processed dataset. No reset.")
+    print(f"Preflight OK: {count} operations. Running pipeline...", flush=True)
 
     t0 = time.time()
-    call("/api/demo/reset", "POST")
+    if statuses.get("PENDING") != count:
+        # Preserve the last result before clearing derived demo data.
+        with open(os.path.join(OUT, label + ".before.json"), "x", encoding="utf-8") as f:
+            json.dump({"stats": stats_before, "report": before}, f, ensure_ascii=False, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
+        reset = call("/api/demo/reset", "POST")
+        if reset["operations"] != count:
+            raise SystemExit("Unexpected reset count. Pipeline not started.")
     reset_s = time.time() - t0
 
     t1 = time.time()
     run = call("/api/pipeline/run" + ("?" + RUN_QUERY if RUN_QUERY else ""), "POST")
     run_s = time.time() - t1
+    finished_at = int(time.time())
 
     report = call("/api/demo/report")
     w = math.ceil(reset_s + run_s) + 30
@@ -100,11 +133,11 @@ def main():
         "ops_per_s": round(intake / run_s, 1) if run_s > 0 else 0,
         "contracts": stats.get("contracts"),
         "started_at": int(t0),
-        "finished_at": int(time.time()),
+        "finished_at": finished_at,
         **prom
     }
 
-    with open(out_file, "w", encoding="utf-8") as f:
+    with open(out_file, "w" if os.environ.get("AVP_OVERWRITE") == "1" else "x", encoding="utf-8") as f:
         json.dump({"summary": summary, "run": run, "report": report}, f,
                   ensure_ascii=False, indent=2)
 
@@ -126,6 +159,10 @@ def main():
 
     if intake != stand_ops:
         checks.append(f"INTAKE {intake} != операций на стенде {stand_ops}")
+    if run.get("mapped") != count or run.get("nlpFailed"):
+        checks.append("Incomplete mapping or NLP failures")
+    if run.get("parser") == "NLP" and run.get("nlpDone") != count:
+        checks.append("Incomplete NLP processing")
 
     for name, part in (("demo", report or {}), ("chaos", (report or {}).get("chaos") or {})):
         if part.get("wrongAutoMapped"):
@@ -141,8 +178,11 @@ def main():
     if not checks:
         print("CHECKS OK")
 
-    if run_s < 5 and total >= 10000:
+    if run_s < 5 and stand_ops >= 10000:
         print("WARNING: run returned in <5s - pipeline may be asynchronous")
+    if checks:
+        raise SystemExit(1)
 
 
-main()
+if __name__ == "__main__":
+    main()
