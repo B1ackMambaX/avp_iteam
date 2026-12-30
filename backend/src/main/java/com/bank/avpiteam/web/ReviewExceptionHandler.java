@@ -1,5 +1,6 @@
 package com.bank.avpiteam.web;
 
+import com.bank.avpiteam.review.ExportLimitExceededException;
 import com.bank.avpiteam.review.ManualDecisionException;
 import com.bank.avpiteam.review.ValidationFailedException;
 import org.springframework.http.HttpStatus;
@@ -11,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 /** Ошибки экранов операций и ручного разбора в формате RFC 7807 (как в api-contract.md). */
-@RestControllerAdvice(assignableTypes = ReviewController.class)
+@RestControllerAdvice(assignableTypes = {ReviewController.class, ExportController.class})
 class ReviewExceptionHandler {
 
     @ExceptionHandler(ValidationFailedException.class)
@@ -20,6 +21,16 @@ class ReviewExceptionHandler {
         problem.setProperty("errors", e.errors().entrySet().stream()
                 .map(err -> Map.of("field", err.getKey(), "message", err.getValue()))
                 .toList());
+        return problem;
+    }
+
+    /** Слишком много строк для выгрузки: пользователю нужно уточнить фильтр. */
+    @ExceptionHandler(ExportLimitExceededException.class)
+    ProblemDetail exportLimit(ExportLimitExceededException e) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
+        problem.setProperty("code", "EXPORT_LIMIT");
+        problem.setProperty("rows", e.rows());
+        problem.setProperty("limit", e.limit());
         return problem;
     }
 

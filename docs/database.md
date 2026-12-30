@@ -24,6 +24,7 @@ PostgreSQL 16. Схема управляется миграциями Flyway
 | `V10__operations_mapping_source.sql` | `operations.mapping_source` (`AUTO` / `MANUAL`) — источник привязки ([почему не `mapped_by`](analysis/stats-status-mapping.md)) |
 | `V11__operations_stats_indexes.sql` | Индексы дашборда: `idx_operation_created_at`, `idx_operation_awaiting_manual` |
 | `V12__manual_mapping_decision.sql` | Статус `MANUAL_MAPPED`, таблица истории ручных решений `operation_manual_decision` |
+| `V13__export_log.sql` | Журнал Excel-выгрузок `export_log` |
 
 ## Таблицы
 
@@ -36,6 +37,7 @@ PostgreSQL 16. Схема управляется миграциями Flyway
 | `operation_parse_result` | Результаты парсинга назначения платежа (маркерный и NLP) | `operation_id`, `parser`, `extracted_name_norm`, `party_role`, `confidence`, `classification_method`, `classification_score`, `is_genuine_third_party` |
 | `operation_mapping_candidate` | Договоры-кандидаты для операции со скорингом; PK `(operation_id, contract_id)` | `operation_id`, `contract_id`, `score`, `matched_rules` (JSONB) |
 | `operation_manual_decision` | История ручных решений: действие `CONFIRM`/`REJECT`, договор, из кандидатов или нет, прежний статус, комментарий, автор, время | `operation_id`, `action`, `contract_id`, `from_candidates`, `decided_by`, `decided_at` |
+| `export_log` | Журнал Excel-выгрузок: кто, что (фильтры JSONB), сколько строк | `exported_by`, `kind` (`OPERATIONS` / `REVIEW_QUEUE`), `filters`, `row_count`, `include_summary`, `created_at` |
 | `nlp_task` | Очередь задач на NLP-разбор; `operation_id` UNIQUE | `operation_id`, `status`, `attempts`, `next_try_at`, `locked_until`, `last_error` |
 | `nlp_settings` | Действующие настройки NLP-классификатора, одна строка (`CHECK (id = 1)`) | `version`, `threshold`, `trigger_words`, `negation_words` |
 | `nlp_settings_history` | История версий настроек (для отката) | `version` (PK), те же параметры, `changed_by`, `comment` |

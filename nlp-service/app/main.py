@@ -8,13 +8,17 @@ Java-приложение будет обращаться сюда по HTTP в 
 from fastapi import FastAPI
 from pydantic import BaseModel
 from app.parser import parse_payment_purpose, extract_beneficiary_name
-from app.semantic_classifier import classify_by_similarity
+from app.semantic_classifier import classify_by_similarity, WINDOW
 from prometheus_fastapi_instrumentator import Instrumentator
 from app.metrics import CLASSIFY_TOTAL, EXTRACT_NAME_TOTAL
 from app.gate_patterns import get_gate_patterns
 from pydantic import BaseModel, Field
 from fastapi import FastAPI, HTTPException
 from app.semantic_classifier import POSITIVE_EXAMPLES, NEGATIVE_EXAMPLES
+import os
+from app.structural_rule import structural_match
+
+STRUCTURAL_RULE = os.getenv("STRUCTURAL_RULE", "1") == "1"
 
 app = FastAPI(title="AVP iTeam NLP Service")
 
@@ -48,7 +52,8 @@ class ExtractResponse(BaseModel):
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    # режим, с которым запущен сервис: run_load.py пишет его в результаты прогона
+    return {"status": "ok", "structuralRule": STRUCTURAL_RULE, "classifyWindow": WINDOW}
 
 @app.post("/classify", response_model=ClassifyResponse)
 def classify(request: TextRequest):
@@ -56,6 +61,17 @@ def classify(request: TextRequest):
         trigger_re, negation_re = get_gate_patterns(request.triggerWords, request.negationWords)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
+
+    if STRUCTURAL_RULE:
+        hit = structural_match(request.text, request.negationWords or [])
+        if hit is not None:
+            CLASSIFY_TOTAL.labels(decision="STRUCTURAL", is_third_party="true").inc()
+            return ClassifyResponse(
+                isThirdParty=True,
+                score=0.0,
+                decision="STRUCTURAL",
+                negativeSimilarity=None,
+            )
 
     result = classify_by_similarity(
         request.text,
@@ -78,7 +94,7 @@ def classify(request: TextRequest):
 
 @app.post("/extract-name", response_model=ExtractResponse)
 def extract_name(request: TextRequest):
-    name = extract_beneficiary_name(request.text, 0)
+    name = extract_beneficiary_name(request.text, 0, organizations=True)
 
     EXTRACT_NAME_TOTAL.labels(found="true" if name else "false").inc()
 

@@ -13,6 +13,7 @@ Vaadin Views вызывают Spring-сервисы напрямую. Права
 | `service.mapping.MappingQueryService` | `Optional<MappingCard> findCard(long operationId)` | `VIEW_DATA` |
 | `review.ContractSearchService` | `PageResult<ContractRow> search(String q, Integer page, Integer size)` | `VIEW_DATA` |
 | `review.ManualDecisionService` | `MappingCard resolve(ResolveCommand cmd)` | `EDIT_MAPPING` |
+| `review.OperationExportService` | `ExportPlan planOperations(OperationFilter filter, boolean includeSummary)`, `ExportPlan planReviewQueue(...)`, `int write(ExportPlan plan, OutputStream out)` | `EXPORT_DATA` + `VIEW_DATA` |
 
 Без аутентификации — `AuthenticationCredentialsNotFoundException`, без права — `AccessDeniedException` (Spring Security).
 
@@ -93,6 +94,20 @@ Vaadin Views вызывают Spring-сервисы напрямую. Права
 | Нет обязательного комментария, комментарий длиннее 1000 | `ValidationFailedException`, поле `comment` | 400 |
 
 **Устаревшая карточка.** UI передаёт `expectedVersion = card.operation().version()` из прочитанной карточки. Строка операции блокируется на время решения, поэтому второй редактор с той же версией получает `STALE_CARD`, первое решение сохраняется; экрану нужно перечитать карточку.
+
+## Excel-выгрузка
+
+Два шага, чтобы ошибка «слишком много строк» показывалась до скачивания:
+
+```java
+ExportPlan plan = exportService.planOperations(currentFilter, includeSummary); // права, фильтр, лимит, имя файла
+StreamResource resource = new StreamResource(plan.fileName(), (out, session) -> exportService.write(plan, out));
+```
+
+- `planOperations` / `planReviewQueue` бросают `ExportLimitExceededException` (`rows()`, `limit()`), если под фильтр попадает больше `export.max-rows` (100 000) строк — покажите «уточните фильтр»; ошибки фильтра — `ValidationFailedException`, как у списка.
+- Фильтры, валидация и сортировка — те же, что у `OperationQueryService.find`: в файле столько же строк, сколько в списке (страница и размер не учитываются).
+- `write` пишет потоком (JDBC-курсор + SXSSF), поток не закрывает, возвращает число строк и пишет выгрузку в журнал `export_log`.
+- Колонки и правила ячеек — в [api-contract.md](api-contract.md), раздел 4b.
 
 ## REST (для Postman и тестов)
 

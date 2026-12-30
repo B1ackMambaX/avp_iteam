@@ -31,4 +31,21 @@ class BeneficiaryGenuineCheckTest {
     void missingPartyNamesDoNotMatch() {
         assertTrue(isNotOperationParty("Иванов Иван", null, null));
     }
+
+    @Test
+    void organizationQuotesAreIgnored() {
+        // /extract-name отдаёт организацию с ёлочками или без - получатель тот же
+        assertFalse(isNotOperationParty("ООО «Ромашка»", "Иванов Иван", "ООО Ромашка"));
+        assertFalse(isNotOperationParty("ООО Ромашка", "ООО \"Ромашка\"", null));
+    }
+
+    @Test
+    void otherOrganizationIsThirdParty() {
+        assertTrue(isNotOperationParty("ООО «Бета»", "ООО «Альфа»", "Иванов Иван"));
+    }
+
+    @Test
+    void initialsSpacingIsIgnored() {
+        assertFalse(isNotOperationParty("Иванов И.И.", "Иванов И. И.", null));
+    }
 }

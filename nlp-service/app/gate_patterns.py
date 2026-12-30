@@ -4,15 +4,22 @@ from functools import lru_cache
 MIN_STEM, MAX_STEM = 2, 50
 
 DEFAULT_TRIGGER_WORDS = (
-    "треть*", "лиц*", "интерес*", "счет*", "правопреемник*",
+    "треть*", "лиц*", "интерес*", "правопреемник*",
     "довереннос*", "цессионар*", "контрагент*", "польз*", "выгодоприобретател*",
+    "бенефициар*", "поручени*", "имени", "вместо", "за",
 )
+
 DEFAULT_NEGATION_WORDS = ("не", "нет", "отсутств*", "без")
+
+def fold(s: str) -> str:
+    """Приводит строку к нижнему регистру и заменяет ё на е."""
+    return s.lower().replace("ё", "е")
 
 def _alternation(words) -> str:
     parts = []
     for raw in words:
-        w = raw.strip().lower()
+        # Применяем fold к основам слов
+        w = fold(raw.strip())
         wildcard = w.endswith("*")
         stem = w[:-1] if wildcard else w
         if not (MIN_STEM <= len(stem) <= MAX_STEM):

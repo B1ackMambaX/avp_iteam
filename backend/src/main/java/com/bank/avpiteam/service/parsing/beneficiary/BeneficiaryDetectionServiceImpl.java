@@ -46,7 +46,7 @@ public class BeneficiaryDetectionServiceImpl implements BeneficiaryDetectionServ
                 settings.negationWords()
         );
 
-        boolean isThirdParty = classification.isThirdParty();
+        boolean isThirdParty = classification.thirdParty();
 
         if (!isThirdParty) {
             return new BeneficiaryDetectionResult(
@@ -67,8 +67,9 @@ public class BeneficiaryDetectionServiceImpl implements BeneficiaryDetectionServ
     }
 
     static boolean isNotOperationParty(String extractedName, String senderName, String receiverName) {
-        String name = Normalization.fullName(extractedName);
-        return !Objects.equals(name, Normalization.fullName(senderName))
-                && !Objects.equals(name, Normalization.fullName(receiverName));
+        // без учёта кавычек и знаков: NLP возвращает организацию как "ООО «Ромашка»" или "ООО Ромашка"
+        String name = Normalization.partyName(extractedName);
+        return !Objects.equals(name, Normalization.partyName(senderName))
+                && !Objects.equals(name, Normalization.partyName(receiverName));
     }
 }
